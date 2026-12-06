@@ -4,8 +4,16 @@ export { PaperHeader } from "./PaperHeader";
 export type {
   PaperHeaderProps,
   PaperAuthor,
+  PaperAffiliation,
+  PaperAffiliationObject,
   PaperLink,
 } from "./PaperHeader";
+
+export { PaperAbstract } from "./PaperAbstract";
+export type { PaperAbstractProps } from "./PaperAbstract";
+
+export { PaperTeaser } from "./PaperTeaser";
+export type { PaperTeaserProps } from "./PaperTeaser";
 
 export { PaperLayout } from "./PaperLayout";
 export type { PaperLayoutProps, PaperSectionItem } from "./PaperLayout";
