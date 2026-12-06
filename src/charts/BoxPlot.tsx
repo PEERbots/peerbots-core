@@ -268,7 +268,6 @@ export function BoxPlot({
                   y={cy - boxH / 2}
                   width={Math.max(2, xScale(summary.q3) - xScale(summary.q1))}
                   height={boxH}
-                  rx={3}
                   fill={color}
                   fillOpacity={0.22}
                   stroke={color}

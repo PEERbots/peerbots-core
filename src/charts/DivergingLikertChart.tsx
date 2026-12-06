@@ -652,7 +652,6 @@ export function DivergingLikertChart({
                           width={Math.max(0, Math.abs(seg.x2 - seg.x1))}
                           height={subBarHeight}
                           fill={palette[seg.levelIdx]}
-                          rx={1.5}
                         />
                       ))}
 
@@ -663,7 +662,6 @@ export function DivergingLikertChart({
                           width={neutralScale(neutVal)}
                           height={subBarHeight}
                           fill={palette[midIdx]}
-                          rx={1.5}
                         />
                       )}
                     </g>

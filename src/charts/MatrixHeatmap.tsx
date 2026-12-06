@@ -273,7 +273,7 @@ export function MatrixHeatmap({
                           aria-label={`${row.label}, ${col.label}: ${formatValue(val)}${cell?.marker === "primary" ? `, ${primaryMarkerLabel}` : cell?.marker === "secondary" ? `, ${secondaryMarkerLabel}` : ""}`}
                           style={{ backgroundColor: bg }}
                           className={clsx(
-                            "pb:flex pb:h-6 pb:w-full pb:min-w-[28px] pb:cursor-pointer pb:items-center pb:justify-center pb:gap-0.5 pb:rounded-xs pb:border pb:transition-transform",
+                            "pb:flex pb:h-6 pb:w-full pb:min-w-[28px] pb:cursor-pointer pb:items-center pb:justify-center pb:gap-0.5 pb:rounded-none pb:border pb:transition-transform",
                             isExact
                               ? "pb:scale-105 pb:border-slate-900 pb:ring-1 pb:ring-slate-900"
                               : isCrosshair

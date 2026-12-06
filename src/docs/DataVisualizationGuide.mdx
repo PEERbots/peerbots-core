@@ -14,6 +14,7 @@ Our charting standards synthesize four foundational perspectives: **Edward Tufte
 
 ### Edward Tufte — Graphical Integrity & Data-Ink Efficiency
 - **Preserve proportionality (Lie Factor ≈ 1.0):** Bar lengths and visual magnitudes must match the underlying quantities. Never truncate bar baselines away from zero, avoid 3D or area distortions, and normalize cohorts with unequal sample sizes (`N`) before comparing bar lengths.
+- **Use crisp rectangular bars, columns, and boxes (`0px` corner radius):** Rounded pill caps soften and visually shift the perceived endpoint of a quantitative bar against gridlines. Keep data marks strictly rectangular while reserving rounded corners for surrounding UI chrome (cards, buttons, tooltips).
 - **Maximize data-ink, minimize chartjunk:** Let gridlines and borders recede into light neutral tones (`#e2e8f0`) while data marks and meaningful reference lines (`0` baseline, `y = x` agreement diagonal) carry visual contrast.
 - **Support micro/macro reading & small multiples:** Viewers should grasp the overall pattern at a glance (macro) and inspect exact numbers on hover or keyboard focus (micro). When comparing across studies or scales, lock axes to identical domains.
 
