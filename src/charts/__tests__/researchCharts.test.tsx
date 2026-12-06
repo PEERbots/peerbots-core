@@ -6,6 +6,7 @@ import { EffectIntervalChart } from "../EffectIntervalChart";
 import { MatrixHeatmap } from "../MatrixHeatmap";
 import { ScatterPlot } from "../ScatterPlot";
 import { BoxPlot } from "../BoxPlot";
+import { LineGraph } from "../LineGraph";
 
 afterEach(cleanup);
 
@@ -64,7 +65,7 @@ describe("Research Charts (@peerbots/core/charts)", () => {
     expect(axeResults.violations).toEqual([]);
   });
 
-  it("renders EffectIntervalChart with significance filter, tooltip, and zero axe violations", async () => {
+  it("renders EffectIntervalChart with nested inner CIs, sample size n, significance filter, and zero axe violations", async () => {
     const { container } = render(
       <EffectIntervalChart
         title="Baseline-relative effects"
@@ -79,8 +80,8 @@ describe("Research Charts (@peerbots/core/charts)", () => {
             id: "no_mouth",
             label: "No mouth",
             series: [
-              { seriesId: "original", mean: -1.7, ciLow: -2.0, ciHigh: -1.4 },
-              { seriesId: "replication", mean: -1.6, ciLow: -1.9, ciHigh: -1.3 },
+              { seriesId: "original", mean: -1.7, ciLow: -2.0, ciHigh: -1.4, innerCiLow: -1.85, innerCiHigh: -1.55, n: 50 },
+              { seriesId: "replication", mean: -1.6, ciLow: -1.9, ciHigh: -1.3, innerCiLow: -1.75, innerCiHigh: -1.45, n: 68 },
             ],
           },
           {
@@ -88,17 +89,17 @@ describe("Research Charts (@peerbots/core/charts)", () => {
             label: "Small eyes",
             significantDiff: true,
             series: [
-              { seriesId: "original", mean: -0.3, ciLow: -0.6, ciHigh: 0.0 },
-              { seriesId: "replication", mean: -0.9, ciLow: -1.2, ciHigh: -0.6 },
+              { seriesId: "original", mean: -0.3, ciLow: -0.6, ciHigh: 0.0, n: 50 },
+              { seriesId: "replication", mean: -0.9, ciLow: -1.2, ciHigh: -0.6, n: 68 },
             ],
           },
         ]}
       />,
     );
 
-    expect(
-      screen.getByRole("region", { name: "Effect interval chart for Friendliness" }),
-    ).toBeInTheDocument();
+    const row = screen.getByLabelText(/No mouth:/);
+    fireEvent.focus(row);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("(n=50)");
 
     fireEvent.click(screen.getByLabelText("Significant Δ only"));
     expect(screen.queryByText("No mouth")).not.toBeInTheDocument();
@@ -108,7 +109,7 @@ describe("Research Charts (@peerbots/core/charts)", () => {
     expect(axeResults.violations).toEqual([]);
   });
 
-  it("renders MatrixHeatmap with cell markers, hover status, and zero axe violations", async () => {
+  it("renders MatrixHeatmap with inline Show values toggle, markers, hover status, and zero axe violations", async () => {
     const { container } = render(
       <MatrixHeatmap
         title="Job Suitability"
@@ -130,6 +131,9 @@ describe("Research Charts (@peerbots/core/charts)", () => {
       />,
     );
 
+    fireEvent.click(screen.getByLabelText("Show values"));
+    expect(screen.getByText("74")).toBeInTheDocument();
+
     const cellBtn = screen.getByRole("button", {
       name: /Baseline, Education: 74.0%/,
     });
@@ -140,7 +144,7 @@ describe("Research Charts (@peerbots/core/charts)", () => {
     expect(axeResults.violations).toEqual([]);
   });
 
-  it("renders ScatterPlot with zoom toggle, legend filter, and zero axe violations", async () => {
+  it("renders ScatterPlot with OLS trend line, zoom toggle, legend filter, and zero axe violations", async () => {
     const { container } = render(
       <ScatterPlot
         title="Agreement between studies"
@@ -148,6 +152,7 @@ describe("Research Charts (@peerbots/core/charts)", () => {
         xLabel="Original Δ"
         yLabel="Replication Δ"
         showIdentityLine
+        showTrendLine
         zoomDomain={[-0.65, 0.65]}
         correlationLabel="Pearson's r = .84"
         groups={[
@@ -157,6 +162,7 @@ describe("Research Charts (@peerbots/core/charts)", () => {
         data={[
           { id: "1", x: -1.5, y: -1.4, shortLabel: "NM", label: "No mouth", groupId: "friendliness" },
           { id: "2", x: 0.2, y: 0.25, shortLabel: "CH", label: "Cheeks", groupId: "age" },
+          { id: "3", x: 0.8, y: 0.75, shortLabel: "EB", label: "Eyebrows", groupId: "friendliness" },
         ]}
       />,
     );
@@ -169,13 +175,12 @@ describe("Research Charts (@peerbots/core/charts)", () => {
     expect(axeResults.violations).toEqual([]);
   });
 
-  it("renders BoxPlot from raw values with tooltip and zero axe violations", async () => {
+  it("renders BoxPlot with auto jitter points for small N, sample size tooltip, and zero axe violations", async () => {
     const { container } = render(
       <BoxPlot
         title="Response Time"
         alt="Box plot of response times by variant"
         valueLabel="Seconds"
-        showPoints
         data={[
           { id: "static", label: "Static", values: [12, 15, 18, 19, 22, 25, 42] },
           { id: "dynamic", label: "Dynamic", values: [14, 16, 20, 23, 27, 30] },
@@ -185,7 +190,30 @@ describe("Research Charts (@peerbots/core/charts)", () => {
 
     const staticBox = screen.getByLabelText(/Static: median/);
     fireEvent.focus(staticBox);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Median:");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("(n = 7)");
+
+    const axeResults = await axe.run(container);
+    expect(axeResults.violations).toEqual([]);
+  });
+
+  it("renders LineGraph with uncertainty ribbon, keyboard-focusable highlight points, and zero axe violations", async () => {
+    const { container } = render(
+      <LineGraph
+        alt="Trial latency trend with 95% confidence ribbon"
+        xUnit="s"
+        yUnit="ms"
+        data={[
+          { x: 0, y: 1.0, yLow: 0.8, yHigh: 1.2 },
+          { x: 10, y: 1.5, yLow: 1.2, yHigh: 1.8 },
+          { x: 20, y: 1.3, yLow: 1.1, yHigh: 1.5 },
+        ]}
+        highlightPoints={[{ x: 10, y: 1.5, label: "Peak at 10s" }]}
+      />,
+    );
+
+    const pt = screen.getByLabelText("Peak at 10s");
+    fireEvent.focus(pt);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Peak at 10s");
 
     const axeResults = await axe.run(container);
     expect(axeResults.violations).toEqual([]);

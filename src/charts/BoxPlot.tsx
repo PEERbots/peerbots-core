@@ -36,7 +36,11 @@ export interface BoxPlotProps {
   valueLabel?: string;
   /** Explicit `[min, max]` value domain. */
   domain?: [number, number];
-  /** Overlay jittered raw points when `values` are provided (default: false). */
+  /**
+   * Overlay jittered raw points when `values` are provided.
+   * Defaults to `true` automatically for small-to-moderate cohorts (`values.length <= 100`)
+   * so individual observations and bimodality stay visible (Chalabi / Cairo).
+   */
   showPoints?: boolean;
   /** Show mean diamond marker (default: true). */
   showMean?: boolean;
@@ -79,7 +83,7 @@ export function BoxPlot({
   subtitle,
   valueLabel,
   domain,
-  showPoints = false,
+  showPoints,
   showMean = true,
   config,
   footer,
@@ -302,8 +306,9 @@ export function BoxPlot({
                   />
                 ))}
 
-                {/* Optional raw points */}
-                {showPoints &&
+                {/* Optional raw points (auto-shown when N <= 100 unless disabled) */}
+                {(showPoints ??
+                  (item.values !== undefined && item.values.length <= 100)) &&
                   (item.values ?? []).map((v, vIdx) => {
                     const jitter = ((vIdx % 5) - 2) * 2.5;
                     return (
@@ -329,6 +334,11 @@ export function BoxPlot({
           >
             <div className="pb:mb-1 pb:font-semibold">
               {hoveredEntry.item.label}
+              {hoveredEntry.item.values && (
+                <span className="pb:ml-1.5 pb:font-normal pb:text-slate-300">
+                  (n = {hoveredEntry.item.values.length})
+                </span>
+              )}
             </div>
             <div className="pb:space-y-0.5 pb:font-mono pb:text-[11px] pb:text-slate-200">
               <div>Median: {hoveredEntry.summary.median.toFixed(2)}</div>

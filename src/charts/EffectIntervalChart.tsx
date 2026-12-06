@@ -13,10 +13,16 @@ export interface EffectIntervalSeriesPoint {
   seriesId: string;
   /** Point estimate (e.g. mean paired deviation from baseline). */
   mean: number;
-  /** Lower bound of confidence interval (e.g. 95% CI low). */
+  /** Lower bound of outer confidence interval (e.g. 95% CI low). */
   ciLow: number;
-  /** Upper bound of confidence interval (e.g. 95% CI high). */
+  /** Upper bound of outer confidence interval (e.g. 95% CI high). */
   ciHigh: number;
+  /** Optional lower bound of nested inner confidence interval (e.g. 50% or 80% CI). */
+  innerCiLow?: number;
+  /** Optional upper bound of nested inner confidence interval (e.g. 50% or 80% CI). */
+  innerCiHigh?: number;
+  /** Optional sample size shown automatically in tooltips. */
+  n?: number;
   /** Optional significance badge (e.g. "*", "**", "***"). */
   sig?: string;
 }
@@ -350,9 +356,22 @@ export function EffectIntervalChart({
                           y1={cy}
                           y2={cy}
                           stroke={color}
-                          strokeWidth={2}
+                          strokeWidth={1.75}
                           strokeLinecap="round"
                         />
+                        {s.innerCiLow !== undefined &&
+                          s.innerCiHigh !== undefined && (
+                            <line
+                              x1={xScale(s.innerCiLow)}
+                              x2={xScale(s.innerCiHigh)}
+                              y1={cy}
+                              y2={cy}
+                              stroke={color}
+                              strokeWidth={4.5}
+                              strokeOpacity={0.55}
+                              strokeLinecap="round"
+                            />
+                          )}
                         <circle
                           cx={xMean}
                           cy={cy}
@@ -383,7 +402,7 @@ export function EffectIntervalChart({
                 ),
               )}%`,
             }}
-            className="pb:pointer-events-none pb:absolute pb:right-3 pb:z-20 pb:w-60 pb:-translate-y-1/2 pb:rounded-xl pb:border pb:border-slate-200 pb:bg-slate-900/95 pb:p-3 pb:text-xs pb:text-white pb:shadow-lg"
+            className="pb:pointer-events-none pb:absolute pb:right-3 pb:z-20 pb:w-64 pb:-translate-y-1/2 pb:rounded-xl pb:border pb:border-slate-200 pb:bg-slate-900/95 pb:p-3 pb:text-xs pb:text-white pb:shadow-lg"
           >
             <div className="pb:mb-1.5 pb:font-semibold">{activeRow.label}</div>
             <div className="pb:space-y-1">
@@ -399,7 +418,10 @@ export function EffectIntervalChart({
                         className="pb:inline-block pb:h-2 pb:w-2 pb:rounded-full"
                         style={{ backgroundColor: meta?.color ?? "#5fc7cc" }}
                       />
-                      <span>{meta?.label ?? s.seriesId}</span>
+                      <span>
+                        {meta?.label ?? s.seriesId}
+                        {s.n !== undefined ? ` (n=${s.n})` : ""}
+                      </span>
                     </span>
                     <span className="pb:font-mono pb:text-slate-200">
                       {s.mean >= 0 ? "+" : ""}

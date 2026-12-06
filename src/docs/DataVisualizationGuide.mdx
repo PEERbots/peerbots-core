@@ -129,34 +129,34 @@ Below is a candid audit of every chart in `@peerbots/core/charts` against our fi
       <tr>
         <td className="pb:p-3 pb:font-mono pb:font-semibold">EffectIntervalChart</td>
         <td className="pb:p-3"><strong>Strong</strong> — Replaces dynamite plots; symmetric domain &amp; dashed zero reference.</td>
-        <td className="pb:p-3"><strong>Strong</strong> — Point estimate + 95% CI whiskers + significance band filter.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Relies on caller passing <code>N</code> in <code>seriesMeta.label</code> or <code>footer</code>.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Outer 95% CI + optional nested inner CI (<code>innerCiLow</code>/<code>innerCiHigh</code>) + significance filter.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Optional <code>n</code> on series points automatically displays sample size in tooltips.</td>
         <td className="pb:p-3"><strong>Strong</strong> — Vermilion/Blue colorblind-safe pair, keyboard focus, 0 axe violations.</td>
-        <td className="pb:p-3">Add optional nested intervals (e.g., 80% + 95% CI per Cairo) and optional <code>n</code> prop on series points for automatic tooltips.</td>
+        <td className="pb:p-3">Optional multi-study pooled summary diamond could be added for meta-analyses.</td>
       </tr>
       <tr>
         <td className="pb:p-3 pb:font-mono pb:font-semibold">MatrixHeatmap</td>
         <td className="pb:p-3"><strong>Strong</strong> — Linear sequential ramp with explicit Low→High legend &amp; lockable domain.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Encodes point shares only (no CI per cell), though rank/near-tie stars help.</td>
-        <td className="pb:p-3"><strong>Strong</strong> — Exact value readout bar on hover/focus + synchronized crosshairs across studies.</td>
-        <td className="pb:p-3"><strong>Strong</strong> — Single-hue teal ramp, every cell is a focusable button, 0 axe violations.</td>
-        <td className="pb:p-3">Color saturation is perceptually weaker than position; adding an optional <code>showCellValues</code> prop for inline percentages would improve direct reading.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Encodes point shares + top/near-tie stars (cell-level CIs remain in tooltips/notes).</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Exact value readout bar, synchronized crosshairs, and built-in <strong>Show values</strong> toggle for inline cell numbers.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Single-hue teal ramp with automatic light/dark inline text contrast, focusable buttons, 0 axe violations.</td>
+        <td className="pb:p-3">Optional row/column clustering or sorting by max value could help very large matrices.</td>
       </tr>
       <tr>
         <td className="pb:p-3 pb:font-mono pb:font-semibold">ScatterPlot</td>
         <td className="pb:p-3"><strong>Strong</strong> — Equal symmetric X/Y axes, dashed <code>y = x</code> diagonal, cluster zoom indicator.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Shows <code>r</code> badge and exact <code>y − x</code> diff, but no regression line or CI ribbon yet.</td>
-        <td className="pb:p-3"><strong>Strong</strong> — Every condition–scale pair is inspectable individually with full labels.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Optional OLS trend line with 95% confidence ribbon (<code>showTrendLine</code>) + <code>r</code> badge.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Every condition–scale pair is inspectable individually with greedy label collision avoidance.</td>
         <td className="pb:p-3"><strong>Strong</strong> — Okabe-Ito-inspired categorical palette, interactive legend filter, 0 axe violations.</td>
-        <td className="pb:p-3">Dense point labels can overlap when zoomed out; add label collision avoidance and optional OLS trend line with 95% confidence band.</td>
+        <td className="pb:p-3">Interactive drag-to-zoom brush could complement the one-click cluster zoom toggle.</td>
       </tr>
       <tr>
         <td className="pb:p-3 pb:font-mono pb:font-semibold">BoxPlot</td>
         <td className="pb:p-3"><strong>Strong</strong> — Accurate 1.5× IQR whiskers computed via <code>d3-array</code> with explicit outlier circles.</td>
         <td className="pb:p-3"><strong>Strong</strong> — Five-number summary + optional mean diamond.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — <code>showPoints</code> defaults to <code>false</code>, hiding individual people unless enabled.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Automatically overlays jittered raw points when <code>n ≤ 100</code> and displays <code>(n = …)</code> in tooltips.</td>
         <td className="pb:p-3"><strong>Strong</strong> — Focusable SVG rows, exact summary tooltip, 0 axe violations.</td>
-        <td className="pb:p-3">Consider defaulting <code>showPoints</code> to <code>true</code> when <code>values.length &lt;= 100</code> (Chalabi/Cairo) to expose bimodality and human scale.</td>
+        <td className="pb:p-3">Optional beeswarm / KDE violin contour could further enrich multimodal distributions.</td>
       </tr>
       <tr>
         <td className="pb:p-3 pb:font-mono pb:font-semibold">DistributionBarChart &amp; Histogram</td>
@@ -167,12 +167,12 @@ Below is a candid audit of every chart in `@peerbots/core/charts` against our fi
         <td className="pb:p-3">Legacy components do not yet share <code>ChartContainer</code> / <code>ChartConfig</code> CSS-variable theming.</td>
       </tr>
       <tr>
-        <td className="pb:p-3 pb:font-mono pb:font-semibold">LineGraph (Legacy)</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Depends on caller-supplied data ordering and Victory defaults.</td>
-        <td className="pb:p-3"><strong>Needs Work</strong> — No confidence band / error ribbon support.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Minimal annotations and no built-in sample-size footer.</td>
-        <td className="pb:p-3"><strong>Partial</strong> — Victory SVG lacks the fine-grained keyboard focus of our custom charts.</td>
-        <td className="pb:p-3">Candidate for a future migration onto <code>d3-scale</code> + React SVG (allowing <code>victory</code> to be removed).</td>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">LineGraph</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Powered by <code>d3-scale</code> with zero-anchored default Y axis and clean gridlines.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Supports shaded uncertainty ribbons via <code>yLow</code> / <code>yHigh</code> on data points.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Keyboard-focusable highlight points with interactive tooltips and explicit X/Y units.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Accessible region/img labels, focusable markers, 0 axe violations.</td>
+        <td className="pb:p-3">Multi-series line comparison can be added if future papers need overlaid trajectories.</td>
       </tr>
     </tbody>
   </table>

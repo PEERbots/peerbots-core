@@ -42,6 +42,8 @@ export interface ScatterPlotProps {
   domain?: [number, number];
   /** Draw a dashed `y = x` identity/agreement diagonal (default: false). */
   showIdentityLine?: boolean;
+  /** Draw an OLS linear regression line with a 95% confidence ribbon (default: false). */
+  showTrendLine?: boolean;
   /** Optional zoom region `[min, max]` exposed as a one-click "Zoom cluster" toggle. */
   zoomDomain?: [number, number];
   /** Optional correlation badge (e.g. "Pearson's r = .84"). */
@@ -58,9 +60,34 @@ export interface ScatterPlotProps {
   className?: string;
 }
 
+function computeOlsRegression(points: ScatterPlotPoint[]) {
+  const n = points.length;
+  if (n < 3) return null;
+  const meanX = points.reduce((s, p) => s + p.x, 0) / n;
+  const meanY = points.reduce((s, p) => s + p.y, 0) / n;
+  let sxx = 0;
+  let sxy = 0;
+  for (const p of points) {
+    const dx = p.x - meanX;
+    sxx += dx * dx;
+    sxy += dx * (p.y - meanY);
+  }
+  if (sxx <= 1e-9) return null;
+  const slope = sxy / sxx;
+  const intercept = meanY - slope * meanX;
+  let sse = 0;
+  for (const p of points) {
+    const resid = p.y - (intercept + slope * p.x);
+    sse += resid * resid;
+  }
+  const sErr = Math.sqrt(sse / (n - 2));
+  return { n, meanX, sxx, slope, intercept, sErr };
+}
+
 /**
  * Interactive correlation / agreement scatter plot with optional `y = x`
- * reference diagonal, interactive legend filtering, and one-click cluster zoom.
+ * reference diagonal, OLS regression + 95% CI ribbon, interactive legend
+ * filtering, label collision avoidance, and one-click cluster zoom.
  */
 export function ScatterPlot({
   data,
@@ -72,6 +99,7 @@ export function ScatterPlot({
   yLabel,
   domain,
   showIdentityLine = false,
+  showTrendLine = false,
   zoomDomain,
   correlationLabel,
   showPointLabels,
@@ -300,6 +328,51 @@ export function ScatterPlot({
             />
           )}
 
+          {/* Optional OLS trend line + 95% confidence ribbon */}
+          {showTrendLine &&
+            (() => {
+              const ols = computeOlsRegression(visiblePoints);
+              if (!ols) return null;
+              const steps = 24;
+              const [dMin, dMax] = activeDomain;
+              const upperPts: string[] = [];
+              const lowerPts: string[] = [];
+              for (let i = 0; i <= steps; i++) {
+                const xv = dMin + (i / steps) * (dMax - dMin);
+                const yHat = ols.intercept + ols.slope * xv;
+                const se =
+                  ols.sErr *
+                  Math.sqrt(1 / ols.n + Math.pow(xv - ols.meanX, 2) / ols.sxx);
+                const margin = 1.96 * se;
+                const px = xScale(xv);
+                upperPts.push(
+                  `${px.toFixed(1)},${yScale(Math.max(dMin, Math.min(dMax, yHat + margin))).toFixed(1)}`,
+                );
+                lowerPts.unshift(
+                  `${px.toFixed(1)},${yScale(Math.max(dMin, Math.min(dMax, yHat - margin))).toFixed(1)}`,
+                );
+              }
+              const yStart = ols.intercept + ols.slope * dMin;
+              const yEnd = ols.intercept + ols.slope * dMax;
+              return (
+                <g aria-hidden="true">
+                  <polygon
+                    points={[...upperPts, ...lowerPts].join(" ")}
+                    fill="#0f766e"
+                    fillOpacity={0.12}
+                  />
+                  <line
+                    x1={xScale(dMin)}
+                    y1={yScale(Math.max(dMin, Math.min(dMax, yStart)))}
+                    x2={xScale(dMax)}
+                    y2={yScale(Math.max(dMin, Math.min(dMax, yEnd)))}
+                    stroke="#0f766e"
+                    strokeWidth={1.75}
+                  />
+                </g>
+              );
+            })()}
+
           {/* Axis labels */}
           <text
             x={pad.left + (width - pad.left - pad.right) / 2}
@@ -319,59 +392,78 @@ export function ScatterPlot({
             {yLabel}
           </text>
 
-          {/* Data points */}
-          {visiblePoints.map((pt) => {
-            const cx = xScale(pt.x);
-            const cy = yScale(pt.y);
-            const color = colorByGroup[pt.groupId] ?? "#0f766e";
-            const isLinkedMatch =
-              Boolean(highlightedConditionId || selectedConditionId) &&
-              (pt.conditionId === highlightedConditionId ||
-                pt.conditionId === selectedConditionId);
-            const isDimmed =
-              Boolean(highlightedConditionId || selectedConditionId) &&
-              !isLinkedMatch;
-            const isHovered = hoveredPoint?.id === pt.id;
+          {/* Data points with greedy label collision avoidance */}
+          {(() => {
+            const placedLabels: Array<{ x: number; y: number }> = [];
+            return visiblePoints.map((pt) => {
+              const cx = xScale(pt.x);
+              const cy = yScale(pt.y);
+              const color = colorByGroup[pt.groupId] ?? "#0f766e";
+              const isLinkedMatch =
+                Boolean(highlightedConditionId || selectedConditionId) &&
+                (pt.conditionId === highlightedConditionId ||
+                  pt.conditionId === selectedConditionId);
+              const isDimmed =
+                Boolean(highlightedConditionId || selectedConditionId) &&
+                !isLinkedMatch;
+              const isHovered = hoveredPoint?.id === pt.id;
 
-            return (
-              <g
-                key={pt.id}
-                tabIndex={0}
-                role="graphics-symbol"
-                aria-label={`${pt.label} (${labelByGroup[pt.groupId] ?? pt.groupId}): x=${pt.x.toFixed(2)}, y=${pt.y.toFixed(2)}`}
-                style={{ opacity: isDimmed ? 0.2 : 1 }}
-                className={clsx(
-                  "pb:outline-none pb:transition-opacity",
-                  onPointSelect && "pb:cursor-pointer",
-                )}
-                onMouseEnter={() => {
-                  setHoveredPoint(pt);
-                  onPointHover?.(pt);
-                }}
-                onMouseLeave={() => {
-                  setHoveredPoint(null);
-                  onPointHover?.(null);
-                }}
-                onFocus={() => {
-                  setHoveredPoint(pt);
-                  onPointHover?.(pt);
-                }}
-                onBlur={() => {
-                  setHoveredPoint(null);
-                  onPointHover?.(null);
-                }}
-                onClick={() => onPointSelect?.(pt)}
-              >
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isHovered || isLinkedMatch ? 5.5 : 3.5}
-                  fill={color}
-                  stroke={isHovered || isLinkedMatch ? "#0f172a" : "#ffffff"}
-                  strokeWidth={isHovered || isLinkedMatch ? 1.5 : 0.8}
-                />
-                {(shouldShowLabels || isLinkedMatch || isHovered) &&
-                  pt.shortLabel && (
+              const wantsLabel =
+                Boolean(pt.shortLabel) &&
+                (shouldShowLabels || isLinkedMatch || isHovered);
+              let canPlaceLabel = false;
+              if (wantsLabel) {
+                if (isLinkedMatch || isHovered) {
+                  canPlaceLabel = true;
+                } else {
+                  const collides = placedLabels.some(
+                    (b) => Math.abs(b.x - cx) < 22 && Math.abs(b.y - cy) < 12,
+                  );
+                  if (!collides) {
+                    canPlaceLabel = true;
+                    placedLabels.push({ x: cx, y: cy });
+                  }
+                }
+              }
+
+              return (
+                <g
+                  key={pt.id}
+                  tabIndex={0}
+                  role="graphics-symbol"
+                  aria-label={`${pt.label} (${labelByGroup[pt.groupId] ?? pt.groupId}): x=${pt.x.toFixed(2)}, y=${pt.y.toFixed(2)}`}
+                  style={{ opacity: isDimmed ? 0.2 : 1 }}
+                  className={clsx(
+                    "pb:outline-none pb:transition-opacity",
+                    onPointSelect && "pb:cursor-pointer",
+                  )}
+                  onMouseEnter={() => {
+                    setHoveredPoint(pt);
+                    onPointHover?.(pt);
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredPoint(null);
+                    onPointHover?.(null);
+                  }}
+                  onFocus={() => {
+                    setHoveredPoint(pt);
+                    onPointHover?.(pt);
+                  }}
+                  onBlur={() => {
+                    setHoveredPoint(null);
+                    onPointHover?.(null);
+                  }}
+                  onClick={() => onPointSelect?.(pt)}
+                >
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isHovered || isLinkedMatch ? 5.5 : 3.5}
+                    fill={color}
+                    stroke={isHovered || isLinkedMatch ? "#0f172a" : "#ffffff"}
+                    strokeWidth={isHovered || isLinkedMatch ? 1.5 : 0.8}
+                  />
+                  {canPlaceLabel && pt.shortLabel && (
                     <text
                       x={cx + 5}
                       y={cy - 4}
@@ -380,9 +472,10 @@ export function ScatterPlot({
                       {pt.shortLabel}
                     </text>
                   )}
-              </g>
-            );
-          })}
+                </g>
+              );
+            });
+          })()}
         </svg>
 
         {hoveredPoint && (

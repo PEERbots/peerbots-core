@@ -36,6 +36,12 @@ export interface MatrixHeatmapProps {
   colorStops?: readonly string[];
   /** Format value in tooltip and ARIA label (default: `v => `${v.toFixed(1)}%``). */
   formatValue?: (value: number) => string;
+  /** Compact formatter for inline cell labels when `showCellValues` is active. */
+  formatCellValue?: (value: number) => string;
+  /** Display numeric values directly inside each heatmap cell (default: false). */
+  showCellValues?: boolean;
+  /** Show an interactive toolbar toggle for inline cell values (default: true). */
+  allowValueToggle?: boolean;
   /** Legend label for `marker="primary"` (e.g. "Top-suitability job"). */
   primaryMarkerLabel?: string;
   /** Legend label for `marker="secondary"` (e.g. "2nd place, near-tie"). */
@@ -55,7 +61,8 @@ export interface MatrixHeatmapProps {
 
 /**
  * Interactive categorical matrix heatmap with sequential color interpolation,
- * optional rank/star badges, and synchronized row/column crosshair highlighting.
+ * optional rank/star badges, optional inline numeric values, and synchronized
+ * row/column crosshair highlighting.
  */
 export function MatrixHeatmap({
   rows,
@@ -67,6 +74,9 @@ export function MatrixHeatmap({
   domain,
   colorStops = CHART_PALETTES.sequentialTeal,
   formatValue = (v) => `${v.toFixed(1)}%`,
+  formatCellValue = (v) => `${Math.round(v)}`,
+  showCellValues = false,
+  allowValueToggle = true,
   primaryMarkerLabel = "Top-ranked",
   secondaryMarkerLabel = "Near-tie (2nd)",
   activeRowId,
@@ -82,6 +92,7 @@ export function MatrixHeatmap({
     rowId: string;
     colId: string;
   } | null>(null);
+  const [inlineValues, setInlineValues] = useState<boolean>(showCellValues);
 
   if (rows.length === 0 || columns.length === 0) return null;
 
@@ -150,11 +161,24 @@ export function MatrixHeatmap({
     </div>
   );
 
+  const toolbar = allowValueToggle ? (
+    <label className="pb:inline-flex pb:cursor-pointer pb:items-center pb:gap-1.5 pb:rounded-lg pb:border pb:border-slate-200 pb:bg-slate-50 pb:px-2.5 pb:py-1 pb:text-xs pb:font-medium pb:text-slate-700">
+      <input
+        type="checkbox"
+        checked={inlineValues}
+        onChange={(e) => setInlineValues(e.target.checked)}
+        className="pb:accent-teal-700"
+      />
+      <span>Show values</span>
+    </label>
+  ) : undefined;
+
   return (
     <ChartContainer
       alt={alt}
       title={title}
       subtitle={subtitle}
+      toolbar={toolbar}
       legend={legend}
       footer={footer}
       config={config}
@@ -249,7 +273,7 @@ export function MatrixHeatmap({
                           aria-label={`${row.label}, ${col.label}: ${formatValue(val)}${cell?.marker === "primary" ? `, ${primaryMarkerLabel}` : cell?.marker === "secondary" ? `, ${secondaryMarkerLabel}` : ""}`}
                           style={{ backgroundColor: bg }}
                           className={clsx(
-                            "pb:flex pb:h-6 pb:w-full pb:min-w-[28px] pb:cursor-pointer pb:items-center pb:justify-center pb:rounded-xs pb:border pb:transition-transform",
+                            "pb:flex pb:h-6 pb:w-full pb:min-w-[28px] pb:cursor-pointer pb:items-center pb:justify-center pb:gap-0.5 pb:rounded-xs pb:border pb:transition-transform",
                             isExact
                               ? "pb:scale-105 pb:border-slate-900 pb:ring-1 pb:ring-slate-900"
                               : isCrosshair
@@ -257,9 +281,22 @@ export function MatrixHeatmap({
                                 : "pb:border-white/70",
                           )}
                         >
+                          {inlineValues && (
+                            <span
+                              className={clsx(
+                                "pb:font-mono pb:text-[9px] pb:font-semibold pb:leading-none",
+                                normalized > 0.55
+                                  ? "pb:text-white"
+                                  : "pb:text-slate-800",
+                              )}
+                              aria-hidden="true"
+                            >
+                              {formatCellValue(val)}
+                            </span>
+                          )}
                           {cell?.marker === "primary" && (
                             <span
-                              className="pb:text-[11px] pb:leading-none pb:text-rose-500 pb:drop-shadow-xs"
+                              className="pb:text-[10px] pb:leading-none pb:text-rose-500 pb:drop-shadow-xs"
                               aria-hidden="true"
                             >
                               ★
@@ -268,7 +305,7 @@ export function MatrixHeatmap({
                           {cell?.marker === "secondary" && (
                             <span
                               className={clsx(
-                                "pb:text-[11px] pb:leading-none",
+                                "pb:text-[10px] pb:leading-none",
                                 normalized > 0.55
                                   ? "pb:text-white"
                                   : "pb:text-slate-600",
