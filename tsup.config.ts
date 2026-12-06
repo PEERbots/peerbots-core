@@ -7,6 +7,7 @@ export default defineConfig([
       "templates/index": "src/templates/index.ts",
       "flow/index": "src/flow/index.ts",
       "charts/index": "src/charts/index.ts",
+      "papers/index": "src/papers/index.ts",
     },
     format: ["esm"],
     dts: false,
@@ -18,6 +19,7 @@ export default defineConfig([
     external: [
       "@peerbots/core/flow",
       "@peerbots/core/charts",
+      "@peerbots/core/papers",
       "@xyflow/react",
       "@xyflow/react/dist/style.css",
       "@dagrejs/dagre",
@@ -34,6 +36,7 @@ export default defineConfig([
       "templates/index": "src/templates/index.ts",
       "flow/index": "src/flow/index.ts",
       "charts/index": "src/charts/index.ts",
+      "papers/index": "src/papers/index.ts",
     },
     format: ["cjs"],
     dts: true,
@@ -45,6 +48,7 @@ export default defineConfig([
     external: [
       "@peerbots/core/flow",
       "@peerbots/core/charts",
+      "@peerbots/core/papers",
       "@xyflow/react",
       "@xyflow/react/dist/style.css",
       "@dagrejs/dagre",
