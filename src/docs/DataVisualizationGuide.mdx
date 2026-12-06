@@ -1,0 +1,191 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Charts/Data Visualization Guide" />
+
+# Data Visualization Best Practices & Chart Selection Guide
+
+This guide establishes Peerbots' data visualization principles for `@peerbots/core/charts`, helps authors choose the right chart for their data, and provides an honest assessment of how well our default chart components adhere to these standards.
+
+---
+
+## 1. Guiding Principles
+
+Our charting standards synthesize four foundational perspectives: **Edward Tufte** (graphical integrity & clarity), **Alberto Cairo** (truthful encoding & explicit uncertainty), **Mona Chalabi** (humanizing data & radical transparency), and **Robbins & Heiberger** (ordinal Likert visualization).
+
+### Edward Tufte — Graphical Integrity & Data-Ink Efficiency
+- **Preserve proportionality (Lie Factor ≈ 1.0):** Bar lengths and visual magnitudes must match the underlying quantities. Never truncate bar baselines away from zero, avoid 3D or area distortions, and normalize cohorts with unequal sample sizes (`N`) before comparing bar lengths.
+- **Maximize data-ink, minimize chartjunk:** Let gridlines and borders recede into light neutral tones (`#e2e8f0`) while data marks and meaningful reference lines (`0` baseline, `y = x` agreement diagonal) carry visual contrast.
+- **Support micro/macro reading & small multiples:** Viewers should grasp the overall pattern at a glance (macro) and inspect exact numbers on hover or keyboard focus (micro). When comparing across studies or scales, lock axes to identical domains.
+
+### Alberto Cairo — Truthful Encoding & Explicit Uncertainty
+- **Choose perceptually accurate channels:** Following Cleveland & McGill and Cairo's *The Truthful Art*, encode primary comparisons using **position along a common scale** (dot/interval plots, scatter plots, aligned bars) before **length** (unaligned stacked bars) and **color saturation** (heatmaps).
+- **Never hide uncertainty behind bare means:** Avoid "dynamite plots" (bars with error-bar whiskers), which suffer from within-the-bar bias and hide distribution shape. Prefer point-and-interval plots (`EffectIntervalChart`), full distributions (`DivergingLikertChart`, `BoxPlot`), and explicit confidence intervals.
+- **Label baselines, units, and statistical tests:** Every axis and highlight band must state what zero means, what the scale anchors are (`1 = Unfriendly / 5 = Friendly`), and which statistical test produced any significance marker.
+
+### Mona Chalabi — Humanizing Data & Radical Transparency
+- **Keep the people behind the numbers visible:** Percentages alone abstract away sample size. Always surface raw respondent counts (`n / N`) in tooltips or footers, and overlay individual data points (`showPoints`) on small-to-moderate distributions when possible.
+- **Be candid about uncertainty, neutrality, and caveats:** Do not erase undecided/neutral respondents in survey plots, clearly flag provisional/placeholder data, and explain statistical findings in plain language rather than hiding behind jargon.
+- **Design for everyone, not just specialists:** Use colorblind-safe palettes (never red-green alone), maintain WCAG contrast, write descriptive `alt` text, and ensure every interactive chart mark is keyboard-focusable with screen-reader labels.
+
+### Robbins & Heiberger — Best Practices for Ordinal Likert Data
+- **Treat Likert ratings as ordinal:** A 5-point or 7-point scale has ordered categories whose spacing is not guaranteed to be equal. Plotting means alone can conceal polarization (bimodality) or skew.
+- **Use 100%-normalized diverging stacked bars:** Centering positive and negative responses around zero lets readers compare valence immediately; normalizing to 100% prevents a larger cohort (e.g., `N = 68`) from looking artificially "more positive" than a smaller cohort (`N = 50`).
+- **Offer a separate neutral column:** Splitting neutral responses symmetrically across zero is compact, but separating the neutral midpoint into its own aligned column lets readers compare total positive vs. total negative shares from a shared zero baseline without visual drift.
+
+---
+
+## 2. When to Choose Which Chart
+
+<div className="pb:overflow-x-auto pb:my-6">
+  <table className="pb:w-full pb:text-left pb:border-collapse pb:text-xs pb:sm:text-sm pb:border pb:border-slate-200 pb:rounded-xl pb:overflow-hidden">
+    <thead className="pb:bg-slate-100 pb:text-slate-900">
+      <tr>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Component</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Use When…</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Avoid When…</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Key Best-Practice Props</th>
+      </tr>
+    </thead>
+    <tbody className="pb:divide-y pb:divide-slate-200 pb:bg-white">
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">DivergingLikertChart</td>
+        <td className="pb:p-3">Showing 5-pt or 7-pt ordinal survey distributions across conditions or paired studies (e.g., Original vs. Replication).</td>
+        <td className="pb:p-3">Data is continuous or lacks a bipolar/ordinal scale.</td>
+        <td className="pb:p-3"><code>defaultMetric="percent"</code>, <code>defaultNeutralLayout</code>, <code>leftAnchor</code>/<code>rightAnchor</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">EffectIntervalChart</td>
+        <td className="pb:p-3">Comparing baseline-relative shifts, paired differences, or model estimates with 95% confidence intervals.</td>
+        <td className="pb:p-3">You need to inspect raw ordinal category counts (pair with <code>DivergingLikertChart</code>).</td>
+        <td className="pb:p-3"><code>referenceValue=&#123;0&#125;</code>, <code>domain</code>, <code>allowSignificantFilter</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">MatrixHeatmap</td>
+        <td className="pb:p-3">Comparing two-way categorical frequencies or suitability matrices (e.g., 17 faces × 8 job roles).</td>
+        <td className="pb:p-3">Precise numeric comparison between two close values is the primary goal (position beats color).</td>
+        <td className="pb:p-3"><code>domain</code> (lock across paired heatmaps), <code>activeRowId</code>/<code>activeColId</code> sync, <code>marker</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">ScatterPlot</td>
+        <td className="pb:p-3">Inspecting correlation, outliers, or replication agreement (<code>y = x</code>) between two continuous variables.</td>
+        <td className="pb:p-3">One variable is purely categorical or discrete with heavy overplotting and no jitter.</td>
+        <td className="pb:p-3"><code>showIdentityLine</code>, <code>zoomDomain</code>, <code>correlationLabel</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">BoxPlot</td>
+        <td className="pb:p-3">Summarizing continuous distributions (median, IQR, whiskers, outliers) across groups (e.g., trial response times).</td>
+        <td className="pb:p-3">Distributions are strongly bimodal and raw points are hidden.</td>
+        <td className="pb:p-3"><code>showPoints=&#123;true&#125;</code> for small/medium N, <code>showMean</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">DistributionBarChart</td>
+        <td className="pb:p-3">Simple categorical counts (e.g., emotion counts in a Peerbots content template) with optional average/target line.</td>
+        <td className="pb:p-3">Showing ordinal Likert scales or estimates with confidence intervals.</td>
+        <td className="pb:p-3"><code>average</code>, <code>referenceLineValue</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">DistributionHistogram</td>
+        <td className="pb:p-3">Inspecting binned counts of a single continuous variable (e.g., utterance length) against a threshold.</td>
+        <td className="pb:p-3">Comparing multiple groups side-by-side (use <code>BoxPlot</code> instead).</td>
+        <td className="pb:p-3"><code>referenceLineValue</code>, <code>referenceLineLabel</code></td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">LineGraph</td>
+        <td className="pb:p-3">Continuous trends over ordered time or sequential trials.</td>
+        <td className="pb:p-3">Unordered categories (lines imply continuity between adjacent points).</td>
+        <td className="pb:p-3">Requires optional <code>victory</code> peerDependency.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+---
+
+## 3. Adherence Assessment: How Well Do Our Defaults Measure Up?
+
+Below is a candid audit of every chart in `@peerbots/core/charts` against our five core criteria (**Strong** = meets best practice by default; **Partial** = meets basics with notable gaps; **Needs Work** = legacy or missing key safeguards).
+
+<div className="pb:overflow-x-auto pb:my-6">
+  <table className="pb:w-full pb:text-left pb:border-collapse pb:text-xs pb:sm:text-sm pb:border pb:border-slate-200 pb:rounded-xl pb:overflow-hidden">
+    <thead className="pb:bg-slate-100 pb:text-slate-900">
+      <tr>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Chart</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Integrity (Tufte)</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Uncertainty (Cairo)</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Human Context (Chalabi)</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">A11y &amp; Color</th>
+        <th className="pb:p-3 pb:border-b pb:border-slate-200">Known Gaps &amp; Next Improvements</th>
+      </tr>
+    </thead>
+    <tbody className="pb:divide-y pb:divide-slate-200 pb:bg-white">
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">DivergingLikertChart</td>
+        <td className="pb:p-3"><strong>Strong</strong> — 100% normalized default prevents unequal-N distortion; clean zero axis.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Shows full ordinal distribution + Split/Separate Neutral toggle.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Tooltips surface <code>% (n)</code> and total <code>N</code>; plain anchor labels.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Rose/Slate/Teal diverging palette, keyboard focus, 0 axe violations.</td>
+        <td className="pb:p-3">Optional median/IQR overlay marker not yet implemented; long labels may truncate on narrow mobile screens.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">EffectIntervalChart</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Replaces dynamite plots; symmetric domain &amp; dashed zero reference.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Point estimate + 95% CI whiskers + significance band filter.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Relies on caller passing <code>N</code> in <code>seriesMeta.label</code> or <code>footer</code>.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Vermilion/Blue colorblind-safe pair, keyboard focus, 0 axe violations.</td>
+        <td className="pb:p-3">Add optional nested intervals (e.g., 80% + 95% CI per Cairo) and optional <code>n</code> prop on series points for automatic tooltips.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">MatrixHeatmap</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Linear sequential ramp with explicit Low→High legend &amp; lockable domain.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Encodes point shares only (no CI per cell), though rank/near-tie stars help.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Exact value readout bar on hover/focus + synchronized crosshairs across studies.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Single-hue teal ramp, every cell is a focusable button, 0 axe violations.</td>
+        <td className="pb:p-3">Color saturation is perceptually weaker than position; adding an optional <code>showCellValues</code> prop for inline percentages would improve direct reading.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">ScatterPlot</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Equal symmetric X/Y axes, dashed <code>y = x</code> diagonal, cluster zoom indicator.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Shows <code>r</code> badge and exact <code>y − x</code> diff, but no regression line or CI ribbon yet.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Every condition–scale pair is inspectable individually with full labels.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Okabe-Ito-inspired categorical palette, interactive legend filter, 0 axe violations.</td>
+        <td className="pb:p-3">Dense point labels can overlap when zoomed out; add label collision avoidance and optional OLS trend line with 95% confidence band.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">BoxPlot</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Accurate 1.5× IQR whiskers computed via <code>d3-array</code> with explicit outlier circles.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Five-number summary + optional mean diamond.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — <code>showPoints</code> defaults to <code>false</code>, hiding individual people unless enabled.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Focusable SVG rows, exact summary tooltip, 0 axe violations.</td>
+        <td className="pb:p-3">Consider defaulting <code>showPoints</code> to <code>true</code> when <code>values.length &lt;= 100</code> (Chalabi/Cairo) to expose bimodality and human scale.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">DistributionBarChart &amp; Histogram</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Zero-anchored axes with nice ticks and reference thresholds.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Descriptive counts only (appropriate for app template analytics).</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Tooltips show actual underlying text items and total counts.</td>
+        <td className="pb:p-3"><strong>Strong</strong> — Clean ARIA labels and 0 axe violations.</td>
+        <td className="pb:p-3">Legacy components do not yet share <code>ChartContainer</code> / <code>ChartConfig</code> CSS-variable theming.</td>
+      </tr>
+      <tr>
+        <td className="pb:p-3 pb:font-mono pb:font-semibold">LineGraph (Legacy)</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Depends on caller-supplied data ordering and Victory defaults.</td>
+        <td className="pb:p-3"><strong>Needs Work</strong> — No confidence band / error ribbon support.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Minimal annotations and no built-in sample-size footer.</td>
+        <td className="pb:p-3"><strong>Partial</strong> — Victory SVG lacks the fine-grained keyboard focus of our custom charts.</td>
+        <td className="pb:p-3">Candidate for a future migration onto <code>d3-scale</code> + React SVG (allowing <code>victory</code> to be removed).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+---
+
+## 4. Recommended Pre-Publication Checklist for Paper Authors
+
+Before publishing an interactive Peerbots paper site, check every figure against these five questions:
+
+1. **Equal footing (Tufte):** If comparing two cohorts with different `N`, are proportions normalized (`% Share`) and are side-by-side charts locked to identical `domain` bounds?
+2. **Uncertainty visible (Cairo):** Have you replaced any bar-plus-error-bar plots with `EffectIntervalChart` or full distributions (`DivergingLikertChart` / `BoxPlot`)?
+3. **Human denominators (Chalabi):** Does every figure state its sample size (`N`), plain-language scale anchors, and any caveats (e.g., pilot/placeholder data, excluded sessions, multiple-comparison corrections)?
+4. **Neutrality preserved (Robbins & Heiberger):** For ordinal Likert data, are neutral responses visible and can readers toggle between split and separate neutral layouts?
+5. **Accessible to all (WCAG):** Does every chart have a meaningful `alt` description, colorblind-safe palette, and keyboard-accessible tooltips?
