@@ -15,6 +15,18 @@ export type { PaperAbstractProps } from "./PaperAbstract";
 export { PaperTeaser } from "./PaperTeaser";
 export type { PaperTeaserProps } from "./PaperTeaser";
 
+export { PaperVideo } from "./PaperVideo";
+export type { PaperVideoProps } from "./PaperVideo";
+
+export { PaperPoster } from "./PaperPoster";
+export type { PaperPosterProps } from "./PaperPoster";
+
+export { PaperSlides } from "./PaperSlides";
+export type { PaperSlidesProps } from "./PaperSlides";
+
+export { PaperAcknowledgments } from "./PaperAcknowledgments";
+export type { PaperAcknowledgmentsProps } from "./PaperAcknowledgments";
+
 export { PaperLayout } from "./PaperLayout";
 export type { PaperLayoutProps, PaperSectionItem } from "./PaperLayout";
 

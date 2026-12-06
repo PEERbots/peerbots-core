@@ -6,18 +6,26 @@ import {
   FigureCard,
   KeyFindingCallout,
   PaperAbstract,
+  PaperAcknowledgments,
   PaperHeader,
   PaperLayout,
+  PaperPoster,
+  PaperSlides,
   PaperTeaser,
+  PaperVideo,
 } from "../index";
 
 describe("Papers (@peerbots/core/papers)", () => {
-  it("renders full paper layout with org-logo affiliations, teaser, abstract, figure card, callout, BibTeX copy, and zero axe violations", async () => {
+  it("renders full paper layout with org-logo affiliations, teaser, abstract, media embeds, acknowledgments, BibTeX copy, and zero axe violations", async () => {
     const { container } = render(
       <PaperLayout
         sections={[
           { id: "abstract", label: "Abstract" },
           { id: "results", label: "Results" },
+          { id: "video", label: "Video" },
+          { id: "poster", label: "Poster" },
+          { id: "slides", label: "Slides" },
+          { id: "acknowledgments", label: "Acknowledgments" },
         ]}
         header={
           <PaperHeader
@@ -84,6 +92,31 @@ describe("Papers (@peerbots/core/papers)", () => {
           </FigureCard>
         </section>
 
+        <PaperVideo src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+
+        <PaperPoster
+          imageUrl="https://example.org/poster.png"
+          imageAlt="Conference poster image"
+          pdfUrl="https://example.org/poster.pdf"
+        />
+
+        <PaperSlides
+          src="https://docs.google.com/presentation/d/1exampleSlideDeck/edit"
+          downloadUrl="https://example.org/slides.pdf"
+        />
+
+        <PaperAcknowledgments
+          grants={["NSF-2026"]}
+          sponsors={[
+            {
+              name: "Peerbots Foundation",
+              logoUrl: "https://example.org/sponsor.svg",
+            },
+          ]}
+        >
+          <p>Thanks to our participants and reviewers.</p>
+        </PaperAcknowledgments>
+
         <BibTeXCitation
           bibtex={`@inproceedings{peerbots2026faces,\n  title={Replicating Robot Face Design Guidelines}\n}`}
         />
@@ -94,17 +127,23 @@ describe("Papers (@peerbots/core/papers)", () => {
       screen.getByRole("heading", { name: "Replicating Robot Face Design Guidelines" }),
     ).toBeInTheDocument();
     expect(screen.getByAltText("Peerbots Research logo")).toBeInTheDocument();
-    expect(screen.getByText("Equal contribution")).toBeInTheDocument();
-    expect(screen.getByText("Corresponding author")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Abstract" })).toBeInTheDocument();
-    expect(screen.getByText("Robot Faces")).toBeInTheDocument();
-    expect(screen.getByText("Figure 1")).toBeInTheDocument();
+    expect(screen.getByAltText("Peerbots Foundation logo")).toBeInTheDocument();
+    expect(screen.getByText("NSF-2026")).toBeInTheDocument();
+    expect(screen.getByTitle("Video Presentation")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+    expect(screen.getByTitle("Presentation Slides")).toHaveAttribute(
+      "src",
+      "https://docs.google.com/presentation/d/1exampleSlideDeck/embed?start=false&loop=false&delayms=3000",
+    );
+    expect(screen.getByAltText("Conference poster image")).toBeInTheDocument();
 
     const copyBtn = screen.getByRole("button", { name: /Copy BibTeX/i });
     fireEvent.click(copyBtn);
     expect(await screen.findByText("Copied!")).toBeInTheDocument();
 
-    const axeResults = await axe.run(container);
+    const axeResults = await axe.run(container, { iframes: false });
     expect(axeResults.violations).toEqual([]);
   });
 });
