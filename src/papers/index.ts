@@ -1,3 +1,5 @@
+import "../styles/index.css";
+
 export { PaperHeader } from "./PaperHeader";
 export type {
   PaperHeaderProps,

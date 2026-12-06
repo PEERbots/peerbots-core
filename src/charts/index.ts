@@ -1,3 +1,5 @@
+import "../styles/index.css";
+
 export { DistributionBarChart } from "./DistributionBarChart";
 export type {
   DistributionBarChartProps,
