@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { DivergingLikertChart } from "../charts";
 import {
   BibTeXCitation,
   FigureCard,
@@ -7,9 +8,9 @@ import {
   PaperLayout,
 } from "./index";
 
-const meta: Meta<typeof PaperHeader> = {
-  title: "Papers/PaperChrome",
-  component: PaperHeader,
+const meta: Meta<typeof PaperLayout> = {
+  title: "Papers/FullPaperPage",
+  component: PaperLayout,
   parameters: {
     layout: "fullscreen",
   },
@@ -30,7 +31,7 @@ export const Default: Story = {
         <PaperHeader
           venue="HRI 2026 · Accepted Paper"
           title="Replicating Robot Face Design Guidelines"
-          subtitle="Interactive companion website built with @peerbots/core/papers and @peerbots/core/charts."
+          subtitle="Putting PaperLayout, PaperHeader, KeyFindingCallout, FigureCard, DivergingLikertChart, and BibTeXCitation together."
           authors={[
             { name: "Peerbots Author", affiliationIndices: [1], corresponding: true },
             { name: "Collaborator Name", affiliationIndices: [1, 2] },
@@ -41,7 +42,10 @@ export const Default: Story = {
             { label: "Code", href: "#code", kind: "code" },
             { label: "BibTeX", href: "#bibtex", kind: "bibtex" },
           ]}
-          backLink={{ label: "Peerbots Research", href: "https://peerbots.org/research/publications" }}
+          backLink={{
+            label: "Peerbots Research",
+            href: "https://peerbots.org/research/publications",
+          }}
         />
       }
       footer={<span>Published by Peerbots Research</span>}
@@ -52,17 +56,41 @@ export const Default: Story = {
           role suitability with high cross-study consistency (r = .84).
         </KeyFindingCallout>
       </section>
+
       <section id="figure">
         <FigureCard
           figureNumber="Figure 1"
-          title="Example Interactive Figure"
-          caption="Interactive figures slot directly inside FigureCard."
+          title="Ordinal Likert Rating Distributions"
+          caption="Normalized to 100% by default so cohorts with unequal sample sizes compare without length distortion."
         >
-          <div className="pb:rounded-xl pb:bg-white pb:p-6 pb:text-center pb:text-sm pb:text-slate-500">
-            Interactive chart goes here
-          </div>
+          <DivergingLikertChart
+            title="Friendliness"
+            subtitle="1 = Unfriendly / 5 = Friendly"
+            alt="Paired diverging Likert distribution for Friendliness"
+            leftAnchor="Unfriendly"
+            rightAnchor="Friendly"
+            data={[
+              {
+                id: "baseline",
+                label: "Baseline",
+                series: [
+                  { seriesId: "orig", seriesLabel: "Orig", counts: [2, 5, 11, 18, 14] },
+                  { seriesId: "rep", seriesLabel: "Rep", counts: [3, 7, 15, 25, 18] },
+                ],
+              },
+              {
+                id: "no_mouth",
+                label: "No mouth",
+                series: [
+                  { seriesId: "orig", seriesLabel: "Orig", counts: [16, 17, 9, 5, 3] },
+                  { seriesId: "rep", seriesLabel: "Rep", counts: [24, 21, 13, 7, 3] },
+                ],
+              },
+            ]}
+          />
         </FigureCard>
       </section>
+
       <BibTeXCitation
         bibtex={`@inproceedings{peerbots2026replication,\n  title={Replicating Robot Face Design Guidelines},\n  year={2026}\n}`}
       />
