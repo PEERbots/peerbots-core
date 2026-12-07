@@ -59,7 +59,6 @@ export const Default: Story = {
         <PaperHeader
           venue="HRI 2026 · Accepted Paper"
           title="Replicating Robot Face Design Guidelines"
-          subtitle="Full composition showcasing PaperHeader, PaperTeaser, PaperAbstract, KeyFindingCallout, FigureCard, DivergingLikertChart, PaperVideo, PaperPoster, PaperSlides, PaperAcknowledgments, and BibTeXCitation."
           authors={[
             {
               name: "Jane Doe",

@@ -28,8 +28,6 @@ export const Default: Story = {
   args: {
     venue: "HRI 2026 · Accepted Paper",
     title: "Replicating Robot Face Design Guidelines",
-    subtitle:
-      "An interactive companion examining how 17 single-feature facial modifications shape human perception and job suitability.",
     authors: [
       {
         name: "Jane Doe",

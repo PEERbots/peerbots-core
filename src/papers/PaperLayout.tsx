@@ -102,7 +102,7 @@ export function PaperLayout({
             </aside>
           )}
 
-          <main className="pb:min-w-0 pb:space-y-10">{children}</main>
+          <main className="pb:min-w-0 pb:space-y-14">{children}</main>
         </div>
       </div>
 

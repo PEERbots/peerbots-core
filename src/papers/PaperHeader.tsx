@@ -135,13 +135,13 @@ export function PaperHeader({
   return (
     <header
       className={clsx(
-        "pb:border-b pb:border-slate-200/80 pb:bg-gradient-to-b pb:from-teal-50/70 pb:via-white pb:to-white pb:pb-10 pb:pt-8 sm:pb:pt-12",
+        "pb:bg-white pb:pb-10 pb:pt-10 sm:pb:pb-12 sm:pb:pt-16",
         className,
       )}
     >
       <div className="pb:mx-auto pb:max-w-4xl pb:px-4 sm:pb:px-6">
         {backLink && (
-          <div className="pb:mb-5 pb:text-left">
+          <div className="pb:mb-8 pb:text-left">
             <a
               href={backLink.href}
               className="pb:inline-flex pb:items-center pb:gap-1.5 pb:text-xs pb:font-semibold pb:text-teal-800 pb:no-underline hover:pb:underline"
@@ -155,20 +155,20 @@ export function PaperHeader({
         <div className={clsx(isCentered && "pb:text-center")}>
           {venue && (
             <div className="pb:mb-4">
-              <span className="pb:inline-flex pb:items-center pb:rounded-full pb:border pb:border-teal-200 pb:bg-teal-50 pb:px-3.5 pb:py-1 pb:text-xs pb:font-bold pb:tracking-wide pb:text-teal-900">
+              <span className="pb:inline-flex pb:items-center pb:rounded-full pb:bg-teal-50 pb:px-3.5 pb:py-1 pb:text-xs pb:font-bold pb:tracking-wide pb:text-teal-900">
                 {venue}
               </span>
             </div>
           )}
 
-          <h1 className="pb:m-0 pb:text-3xl pb:font-extrabold pb:tracking-tight pb:text-slate-900 sm:pb:text-4xl lg:pb:text-[2.65rem] lg:pb:leading-[1.15]">
+          <h1 className="pb:m-0 pb:text-3xl pb:font-extrabold pb:tracking-tight pb:text-slate-900 sm:pb:text-4xl lg:pb:text-[2.75rem] lg:pb:leading-[1.14]">
             {title}
           </h1>
 
           {subtitle && (
             <p
               className={clsx(
-                "pb:mt-4 pb:max-w-3xl pb:text-base pb:leading-relaxed pb:text-slate-600 sm:pb:text-lg",
+                "pb:mt-3 pb:max-w-2xl pb:text-base pb:leading-relaxed pb:text-slate-500",
                 isCentered && "pb:mx-auto",
               )}
             >
