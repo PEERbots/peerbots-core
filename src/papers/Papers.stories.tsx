@@ -109,12 +109,35 @@ export const Default: Story = {
         </p>
       </PaperAbstract>
 
+      <section className="pb:mx-auto pb:max-w-3xl pb:space-y-3 pb:text-sm pb:leading-7 pb:text-slate-700">
+        <h2 className="pb:m-0 pb:text-xl pb:font-extrabold pb:tracking-tight pb:text-slate-900">
+          1. Study Design &amp; Facial Stimuli
+        </h2>
+        <p className="pb:m-0">
+          We evaluated 17 single-feature robot face conditions rendered on a unified 3D Vizij
+          rig—one neutral baseline and 16 targeted edits spanning eye geometry, color polarity,
+          and added facial landmarks. Participants rated each stimulus across seven 5-point
+          bipolar Likert scales and selected suitable real-world job roles.
+        </p>
+      </section>
+
       <KeyFindingCallout title="Key Replication Takeaway">
         Single-feature facial modifications shift perceived friendliness, trustworthiness, and
         role suitability with high cross-study consistency (r = .84).
       </KeyFindingCallout>
 
-      <section id="figure">
+      <section id="figure" className="pb:space-y-4">
+        <div className="pb:mx-auto pb:max-w-3xl pb:space-y-2 pb:text-sm pb:leading-7 pb:text-slate-700">
+          <h2 className="pb:m-0 pb:text-xl pb:font-extrabold pb:tracking-tight pb:text-slate-900">
+            2. Ordinal Likert Distributions
+          </h2>
+          <p className="pb:m-0">
+            Rather than compressing ordinal 1–5 responses into bare means, Figure 1 displays the
+            full 100%-normalized diverging distribution for each cohort so unequal sample sizes
+            compare without visual distortion.
+          </p>
+        </div>
+
         <FigureCard
           figureNumber="Figure 1"
           title="Ordinal Likert Rating Distributions"
@@ -148,6 +171,18 @@ export const Default: Story = {
         </FigureCard>
       </section>
 
+      <section className="pb:mx-auto pb:max-w-3xl pb:space-y-3 pb:text-sm pb:leading-7 pb:text-slate-700">
+        <h2 className="pb:m-0 pb:text-xl pb:font-extrabold pb:tracking-tight pb:text-slate-900">
+          3. Discussion &amp; Conference Materials
+        </h2>
+        <p className="pb:m-0">
+          Removing core expressive landmarks (No mouth, No pupils, Eyelids) consistently lowered
+          warmth and shifted role perceptions toward security tasks, whereas adding cheeks
+          increased perceived femininity while preserving friendliness. Below are the full-width
+          talk video, conference poster, and Google Slides deck.
+        </p>
+      </section>
+
       <PaperVideo
         src="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
         caption="Short overview talk walking through the 17 face conditions and interactive findings."
@@ -157,18 +192,20 @@ export const Default: Story = {
         imageUrl={samplePosterSvg}
         imageAlt="Conference poster preview"
         pdfUrl="https://example.org/poster.pdf"
+        caption="Full-row conference poster preview with direct PDF download."
       />
 
       <PaperSlides
         src="https://docs.google.com/presentation/d/1exampleSlideDeckId/edit"
         downloadUrl="https://example.org/slides.pdf"
+        caption="Interactive Google Slides presentation deck."
       />
 
       <PaperAcknowledgments
-        grants={["Peerbots Fellowship"]}
+        grants={["NSF-IIS-2026001", "Peerbots Fellowship"]}
         sponsors={[
+          { name: "National Science Foundation", logoUrl: universityLogoSvg },
           { name: "Peerbots Research", logoUrl: peerbotsLogoSvg },
-          { name: "Robotics Institute", logoUrl: universityLogoSvg },
         ]}
       >
         <p className="pb:m-0">
