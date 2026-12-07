@@ -53,7 +53,8 @@
       "style": "./dist/index.css",
       "default": "./dist/index.css"
     },
-    "./skills/peerbots-content-authoring": "./skills/peerbots-content-authoring/SKILL.md"
+    "./skills/peerbots-content-authoring": "./skills/peerbots-content-authoring/SKILL.md",
+    "./skills/peerbots-paper-website-authoring": "./skills/peerbots-paper-website-authoring/SKILL.md"
   },
   "files": [
     "dist/**",
