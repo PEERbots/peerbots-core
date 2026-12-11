@@ -272,7 +272,7 @@ export function DistributionHistogram({
                       </span>
                     )}
                     <div
-                      className="pb:w-full pb:max-w-[28px] pb:rounded-t-lg pb:transition-all pb:duration-200 pb:group-hover:brightness-95"
+                      className="pb:w-full pb:max-w-[28px] pb:rounded-none pb:transition-all pb:duration-200 pb:group-hover:brightness-95"
                       style={{
                         height: count > 0 ? `${Math.max(heightPct, 4)}%` : "0%",
                         backgroundColor: barColor,

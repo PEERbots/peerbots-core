@@ -179,7 +179,7 @@ export function DistributionBarChart({
                   {datum.label}
                 </span>
 
-                <div className="pb:relative pb:flex-1 pb:h-5 pb:rounded-full pb:bg-slate-100/80">
+                <div className="pb:relative pb:flex-1 pb:h-5 pb:rounded-none pb:bg-slate-100/80">
                   {/* Subtle vertical X-axis gridlines */}
                   {ticks.map((tick) => {
                     const leftPct = (tick / axisMax) * 100;
@@ -210,11 +210,11 @@ export function DistributionBarChart({
                     />
                   )}
 
-                  {/* Pill bar fill */}
-                  <div className="pb:relative pb:z-[1] pb:h-full pb:w-full pb:overflow-hidden pb:rounded-full">
+                  {/* Rectangular bar fill */}
+                  <div className="pb:relative pb:z-[1] pb:h-full pb:w-full pb:overflow-hidden pb:rounded-none">
                     {datum.count > 0 && (
                       <div
-                        className="pb:h-full pb:rounded-r-full pb:transition-all pb:duration-200 pb:group-hover:brightness-95"
+                        className="pb:h-full pb:rounded-none pb:transition-all pb:duration-200 pb:group-hover:brightness-95"
                         style={{
                           width: `${pct}%`,
                           backgroundColor: barFill,
