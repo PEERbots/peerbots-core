@@ -152,19 +152,42 @@ Follow these official recipes for common UX patterns across all Peerbots apps:
 
 ## 3. Brand Palette & Color Architecture
 
-Defined in `src/styles/theme.css`, our color tokens fall into two primary roles:
+Defined in `src/styles/theme.css` and `src/ui/forms/PeerbotsColorSelector.tsx`, our color tokens fall into three primary groups:
 
 ### Canonical Brand Palette
-- **Peerbots Teal (`#5fc7cc`)**: Primary brand identity, marketing accents, and active focus rings.
-- **Peerbots Pink (`#e96c8a`)**: Secondary brand identity, highlights, badges, and attention-drawing elements.
-- **Dark Teal (`#3f8588`)**: High-contrast interactive states and text on teal tints.
-- **Dark Blue (`#2e3a59`)**: Deep navy for titles, dark cards, and primary typography.
-- **Olive (`#82871f`)**: Earthy tertiary accent.
+- **Peerbots Teal (`#5fc7cc`)** — `var(--pb-color-peerbots-teal)`: Primary brand identity, marketing accents, and active focus rings.
+- **Peerbots Pink (`#e96c8a`)** — `var(--pb-color-peerbots-pink)`: Secondary brand identity, highlights, badges, and attention-drawing elements.
+- **Dark Teal (`#0f766e`)** — `var(--pb-color-peerbots-darkteal)`: High-contrast interactive states and text on teal tints.
+- **Dark Blue (`#2e3a59`)** — `var(--pb-color-peerbots-darkblue)`: Deep navy for titles, dark cards, and primary typography.
+- **Olive (`#82871f`)** — `var(--pb-color-peerbots-olive)`: Earthy tertiary accent.
+- **Dark Neutral (`#1a1a1a`)** — `var(--pb-color-peerbots-dark)`: Headings and dark surfaces.
+- **Light Neutral (`#f8f9fa`)** — `var(--pb-color-peerbots-light)`: Page and card subtle fills.
 
 ### Application & Controller Tokens
-- **Electric Primary (`#46d9d9`)**: High-energy button fills and active state indicators in the controller.
-- **Dark Primary (`#0f766e`)**: Hover state for electric primary buttons.
-- **Secondary (`#e86e8a`)**: Canonical pink secondary token.
+- **Primary / Electric (`#46d9d9`)** — `var(--pb-color-primary)`: High-energy button fills and active state indicators in the controller.
+- **Dark Primary (`#0f766e`)** — `var(--pb-color-dark-primary)`: Hover state for electric primary buttons.
+- **Secondary / Pink (`#e86e8a`)** — `var(--pb-color-secondary)`: Canonical pink secondary token.
+- **Accent Lime (`#d9e021`)** — `var(--pb-color-accent)`: High-energy lime accent.
+- **Accent Lime HC (`#c4cc24`)** — `var(--pb-color-accent-hc)`: High-contrast lime accent.
+- **Accent Two / Blue (`#4273ff`)** — `var(--pb-color-accent-two)`: Interactive blue accent.
+- **Accent Two HC (`#516eb5`)** — `var(--pb-color-accent-two-hc)`: High-contrast blue accent.
+- **Accent Three / Teal (`#3f8588`)** — `var(--pb-color-accent-three)`: Tertiary muted teal accent.
+- **Danger (`#e86e8a`)** — `var(--pb-color-danger)`: Destructive alerts and buttons.
+- **Sidebar BG (`#f9ffff`)** — `var(--pb-sidebar-bg)`: App shell sidebar background.
+- **Light BG (`#d8e7eb`)** — `var(--pb-color-light-bg)`: Soft container backdrop.
+
+### Controller & Robot Face Palette (`PEERBOTS_COLOR_MAP`)
+- **Light Blue (`#ABE3FA`)** — Text `#020307`
+- **Blue (`#5F94D6`)** — Text `#020307`
+- **Green (`#65C77D`)** — Text `#020307`
+- **Red (`#E6817E`)** — Text `#020307`
+- **Purple (`#9B86F3`)** — Text `#020307`
+- **Pink (`#EBA4E4`)** — Text `#020307`
+- **Yellow (`#F8EDB1`)** — Text `#020307`
+- **Orange (`#E6A575`)** — Text `#020307`
+- **Grey (`#CECECE`)** — Text `#020307`
+- **Black (`#4D4D4D`)** — Text `#FDFEFE`
+- **White (`#FDFEFE`)** — Text `#020307`
 
 <Canvas of={ColorStories.Variations} />
 
