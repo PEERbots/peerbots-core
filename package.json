@@ -8,7 +8,12 @@
   "style": "./dist/index.css",
   "types": "dist/index.d.ts",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "dist/chunk-*.mjs",
+    "dist/index.mjs",
+    "dist/index.js",
+    "dist/*/index.mjs",
+    "dist/*/index.js"
   ],
   "exports": {
     ".": {
@@ -32,6 +37,11 @@
       "import": "./dist/charts/index.mjs",
       "require": "./dist/charts/index.js"
     },
+    "./papers": {
+      "types": "./dist/papers/index.d.ts",
+      "import": "./dist/papers/index.mjs",
+      "require": "./dist/papers/index.js"
+    },
     "./theme": {
       "style": "./dist/styles/theme.css",
       "default": "./dist/styles/theme.css"
@@ -48,7 +58,8 @@
       "style": "./dist/index.css",
       "default": "./dist/index.css"
     },
-    "./skills/peerbots-content-authoring": "./skills/peerbots-content-authoring/SKILL.md"
+    "./skills/peerbots-content-authoring": "./skills/peerbots-content-authoring/SKILL.md",
+    "./skills/peerbots-paper-website-authoring": "./skills/peerbots-paper-website-authoring/SKILL.md"
   },
   "files": [
     "dist/**",
@@ -65,6 +76,7 @@
     "test:storybook": "vitest run --project storybook",
     "typecheck": "tsc --noEmit",
     "build": "tsup",
+    "prepare": "tsup",
     "check": "npm run typecheck && npm test && npm run build",
     "changeset": "changeset",
     "release": "changeset publish",
@@ -73,6 +85,8 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
     "tailwind-merge": "^3.5.0"
   },
   "peerDependencies": {
@@ -110,6 +124,8 @@
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-scale": "^4.0.9",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitest/browser-playwright": "^4.1.2",
